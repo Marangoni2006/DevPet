@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Clínica SPA Login</title>
+<style>
+body {
+        font-family: Arial, sans-serif;
+        background-image: url('file:///C:/Users/Augusto/OneDrive/Área%20de%20Trabalho/Augusto/Analise%20e%20projeto%20de%20sistemas%20II%20-%20Cruzeiro%20do%20Sul/vista-superior-de-acessorios-e-alimentos-para-animais-de-estimacao.jpg');
+        background-size: cover; /* Ajusta a imagem para cobrir toda a área */
+        background-position: center; /* Centraliza a imagem */
+        background-repeat: no-repeat; /* Impede que a imagem se repita */
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+        margin: 0;
+}
+.container {
+    background-color: white;
+    padding: 20px 30px;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgba(0,0,0,0.1);
+    width: 300px;
+    display: none;
+}
+.active {
+    display: block;
+}
+input, button {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 4px;
+    border: 1px solid #ccc;
+}
+button {
+    cursor: pointer;
+    background-color: #007bff;
+    color: white;
+    border: none;
+}
+button:hover {
+    background-color: #0056b3;
+}
+.options button {
+    background-color: #6c757d;
+}
+.options button:hover {
+    background-color: #5a6268;
+}
+</style>
+</head>
+<body>
+
+<!-- Página Login Principal -->
+<div class="container active" id="loginPage">
+    <h2>Login</h2>
+    <input type="text" id="nome" placeholder="Nome completo">
+    <input type="email" id="email" placeholder="Email">
+    <input type="password" id="senha" placeholder="Senha">
+    <button onclick="entrar()">Entrar</button>
+    <div class="options">
+        <button onclick="showPage('vetLogin')">Acesso Vet</button>
+        <button onclick="showPage('adminLogin')">Acesso Admin</button>
+        <button onclick="showPage('cadastro')">Cadastrar</button>
+    </div>
+</div>
+
+<!-- Página Vet -->
+<div class="container" id="vetLogin">
+    <h2>Acesso Vet</h2>
+    <input type="text" id="vetUser" placeholder="Usuário">
+    <input type="password" id="vetSenha" placeholder="Senha">
+    <button onclick="loginVet()">Entrar</button>
+    <button onclick="showPage('loginPage')">Voltar</button>
+</div>
+
+<!-- Página Admin -->
+<div class="container" id="adminLogin">
+    <h2>Acesso Admin</h2>
+    <input type="text" id="adminUser" placeholder="Usuário">
+    <input type="password" id="adminSenha" placeholder="Senha">
+    <button onclick="loginAdmin()">Entrar</button>
+    <button onclick="showPage('loginPage')">Voltar</button>
+</div>
+
+<!-- Página Cadastro Tutor/Pet -->
+<div class="container" id="cadastro">
+    <h2>Cadastro</h2>
+    <input type="text" id="tutor" placeholder="Nome do Tutor">
+    <input type="email" id="emailCadastro" placeholder="Email do Tutor">
+    <input type="password" id="senhaCadastro" placeholder="Senha">
+    <input type="text" id="pet" placeholder="Nome do Pet">
+    <input type="text" id="raca" placeholder="Raça do Pet">
+    <input type="text" id="genero" placeholder="Gênero do Pet">
+    <input type="number" id="idade" placeholder="Idade do Pet">
+    <button onclick="salvarCadastro()">Salvar</button>
+    <button onclick="showPage('loginPage')">Voltar</button>
+</div>
+
+<!-- Página Principal do Usuário -->
+<div class="container" id="userPage">
+    <h1>Bem-vindo, <span id="userName"></span>!</h1>
+    <button onclick="logout()">Sair</button>
+</div>
+
+<!-- Página Vet -->
+<div class="container" id="vetPage">
+    <h1>Página do Veterinário</h1>
+    <button onclick="logout()">Sair</button>
+</div>
+
+<!-- Página Admin -->
+<div class="container" id="adminPage">
+    <h1>Página do Admin</h1>
+    <button onclick="logout()">Sair</button>
+</div>
+
+<script>
+const apiUrl = "http://localhost:8080/api"; // URL do backend Java
+
+function showPage(pageId) {
+    document.querySelectorAll('.container').forEach(c => c.classList.remove('active'));
+    document.getElementById(pageId).classList.add('active');
+}
+
+// Login Usuário Normal
+async function entrar() {
+    const nome = document.getElementById('nome').value;
+    const email = document.getElementById('email').value;
+    const senha = document.getElementById('senha').value;
+
+    const response = await fetch(`${apiUrl}/usuarios/login`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({nome, email, senha})
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        document.getElementById('userName').innerText = result.nome;
+        showPage('userPage');
+    } else {
+        alert(result.mensagem);
+    }
+}
+
+// Login Vet
+async function loginVet() {
+    const usuario = document.getElementById('vetUser').value;
+    const senha = document.getElementById('vetSenha').value;
+
+    const response = await fetch(`${apiUrl}/vet/login`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({usuario, senha})
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        showPage('vetPage');
+    } else {
+        alert(result.mensagem);
+    }
+}
+
+// Login Admin
+async function loginAdmin() {
+    const usuario = document.getElementById('adminUser').value;
+    const senha = document.getElementById('adminSenha').value;
+
+    const response = await fetch(`${apiUrl}/admin/login`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({usuario, senha})
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        showPage('adminPage');
+    } else {
+        alert(result.mensagem);
+    }
+}
+
+// Cadastro Tutor/Pet
+async function salvarCadastro() {
+    const dados = {
+        nome: document.getElementById('tutor').value,
+        email: document.getElementById('emailCadastro').value,
+        senha: document.getElementById('senhaCadastro').value,
+        pet: document.getElementById('pet').value,
+        raca: document.getElementById('raca').value,
+        genero: document.getElementById('genero').value,
+        idade: document.getElementById('idade').value
+    };
+
+    const response = await fetch(`${apiUrl}/usuarios/cadastrar`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(dados)
+    });
+
+    const result = await response.json();
+    if (response.ok) {
+        alert("Cadastro realizado com sucesso!");
+        document.getElementById('nome').value = dados.nome;
+        document.getElementById('email').value = dados.email;
+        document.getElementById('senha').value = dados.senha;
+        showPage('loginPage');
+    } else {
+        alert(result.mensagem);
+    }
+}
+
+function logout() {
+    showPage('loginPage');
+}
+</script>
+
+</body>
+</html>
